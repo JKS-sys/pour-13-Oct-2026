@@ -609,7 +609,10 @@ mod tests {
         assert_eq!(text_files, vec!["bin/demo", "lib/pkgconfig/demo.pc"]);
         assert!(report.warnings.is_empty(), "{:?}", report.warnings);
         assert_eq!(
-            std::fs::read_to_string(keg.join("bin/demo")).unwrap(),
+            // on Windows the test's own Paths join with a backslash; bottles are never poured there
+            std::fs::read_to_string(keg.join("bin/demo"))
+                .unwrap()
+                .replace('\\', "/"),
             "#!/opt/pour/bin/sh\necho /opt/pour/Cellar/demo\n"
         );
         assert_eq!(
