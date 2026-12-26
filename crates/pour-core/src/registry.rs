@@ -791,14 +791,17 @@ mod tests {
         )
         .unwrap();
         let names: Vec<String> = taps(&paths).into_iter().map(|t| t.name).collect();
-        assert_eq!(
-            names,
-            vec![
-                "jks-sys/pour-apps",
-                "jks-sys/pour-tools",
-                "jks-sys/pour-desktop"
-            ]
-        );
+        // which defaults apply depends on the system (desktop: not macOS; windows: Windows only)
+        let want: Vec<&str> = [
+            "jks-sys/pour-apps",
+            "jks-sys/pour-tools",
+            "jks-sys/pour-desktop",
+            "jks-sys/pour-windows",
+        ]
+        .into_iter()
+        .filter(|n| default_tap_here(n))
+        .collect();
+        assert_eq!(names, want);
         assert!(remove_tap(&paths, "jks-sys/pour-tools").unwrap());
         assert!(!taps(&paths).iter().any(|t| t.name == "jks-sys/pour-tools"));
         assert!(!remove_tap(&paths, "jks-sys/pour-tools").unwrap());

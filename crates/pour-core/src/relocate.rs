@@ -601,10 +601,12 @@ mod tests {
         let paths = Paths::new("/opt/pour");
         let rel = Relocation::for_formula(&platform, &paths, &[], false);
         let report = relocate_keg(&keg, &rel);
-        assert_eq!(
-            report.text_files,
-            vec!["bin/demo".to_string(), "lib/pkgconfig/demo.pc".to_string()]
-        );
+        let text_files: Vec<String> = report
+            .text_files
+            .iter()
+            .map(|f| f.replace('\\', "/"))
+            .collect();
+        assert_eq!(text_files, vec!["bin/demo", "lib/pkgconfig/demo.pc"]);
         assert!(report.warnings.is_empty(), "{:?}", report.warnings);
         assert_eq!(
             std::fs::read_to_string(keg.join("bin/demo")).unwrap(),

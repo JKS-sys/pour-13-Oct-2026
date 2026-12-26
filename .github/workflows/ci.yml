@@ -31,8 +31,9 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          export POUR_PREFIX="$RUNNER_TEMP/pour"
-          mkdir -p "$POUR_PREFIX"
+          # the default prefix: paths in Linux bottles are patched in place, so a long one cannot fit
+          export POUR_PREFIX=/opt/pour
+          sudo mkdir -p "$POUR_PREFIX" && sudo chown -R "$(id -un)" "$POUR_PREFIX"
           ./target/release/pour install jq
           "$POUR_PREFIX/bin/jq" --version
           echo '{"ok": true}' | "$POUR_PREFIX/bin/jq" .ok

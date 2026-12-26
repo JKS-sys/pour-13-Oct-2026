@@ -153,7 +153,8 @@ mod tests {
         assert_eq!(cm.version, "4.1.2");
         assert!(!f.iter().find(|i| i.name == "git").unwrap().on_request);
         assert!(f.iter().any(|i| i.name == "mysql@8.4"));
-        assert_eq!(c[0].name, "tg-pro");
+        // the machine may have Homebrew apps of its own (GitHub's Mac runners do)
+        assert!(c.iter().any(|i| i.name == "tg-pro"));
         std::env::remove_var("HOMEBREW_PREFIX");
         let _ = std::fs::remove_dir_all(&d);
     }
